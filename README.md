@@ -181,7 +181,7 @@ pip install -r requirements.txt
 python painel/configurar.py
 ```
 
-O programa pede o nome de quem vai usar o comunicador, a rede Wi-Fi, a senha (que não aparece ao digitar) e sugere um tópico de notificação. A placa grava os dados na própria memória e reinicia. No celular do cuidador, abra o ntfy, toque em **+** e assine o tópico exibido.
+O programa pede o nome de quem vai usar o comunicador, mostra as redes Wi-Fi que a placa enxerga para você escolher pelo número (evitando erros de digitação no nome), pede a senha (que não aparece ao digitar) e sugere um tópico de notificação. A placa grava os dados na própria memória e reinicia. No celular do cuidador, abra o ntfy, toque em **+** e assine o tópico exibido.
 
 Se a placa não conectar, rode o diagnóstico:
 

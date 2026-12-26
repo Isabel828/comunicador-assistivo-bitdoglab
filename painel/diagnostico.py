@@ -48,23 +48,25 @@ def main() -> int:
         conexao.write(b"CFG_DIAGNOSTICO\n")
         limite = time.time() + 90
         while time.time() < limite:
-            linha = conexao.readline().decode("utf-8", errors="ignore").strip()
+            linha = conexao.readline().decode("utf-8", errors="ignore").rstrip("\r\n")
             if not linha.startswith("EVENTO;DIAG;"):
+                continue
+            if linha.startswith("EVENTO;DIAG;REDE;"):  # O nome da rede pode ter ";" e espaços nas pontas
+                ssid, sinal, canal = linha[len("EVENTO;DIAG;REDE;"):].rsplit(";", 2)
+                redes.append((ssid, int(sinal), int(canal)))
                 continue
             partes = linha.split(";")
             tipo = partes[2]
             if tipo == "CONFIGURADA":
-                configurada = partes[3]
-                print(f"Rede configurada na placa: {configurada or '(nenhuma)'}"
-                      f"{'' if len(partes) < 5 or partes[4] == '1' else '  (sem senha)'}")
-            elif tipo == "REDE":
-                redes.append((partes[3], int(partes[4]), int(partes[5])))
+                configurada = linha[len("EVENTO;DIAG;CONFIGURADA;"):].rsplit(";", 1)[0]
+                print(f"Rede configurada na placa: '{configurada}'" if configurada else "Rede configurada na placa: (nenhuma)",
+                      "" if partes[-1] == "1" else "  (sem senha)")
             elif tipo == "TOTAL_REDES":
                 print(f"\nRedes Wi-Fi que a placa enxerga ({partes[3]}):")
                 for ssid, sinal, canal in sorted(redes, key=lambda r: -r[1]):
                     marca = "  <- configurada" if ssid == configurada else ""
                     forca = "forte" if sinal > -60 else "média" if sinal > -75 else "fraca"
-                    print(f"  {ssid:32s} sinal {forca:5s} ({sinal} dBm), canal {canal}{marca}")
+                    print(f"  '{ssid}'".ljust(36) + f" sinal {forca:5s} ({sinal} dBm), canal {canal}{marca}")
                 if configurada and configurada not in [r[0] for r in redes]:
                     print(f"\n  A rede '{configurada}' NÃO aparece na lista.")
             elif tipo == "CONEXAO":

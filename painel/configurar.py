@@ -34,6 +34,36 @@ def enviar(conexao, linha: str, esperar: tuple[str, ...]) -> str:
     return "SEM_RESPOSTA"
 
 
+def procurar_redes(conexao) -> list[str]:
+    """Pede à placa a lista de redes que ela enxerga, com os nomes exatos (incluindo espaços)."""
+    conexao.reset_input_buffer()
+    conexao.write(b"CFG_DIAGNOSTICO\n")
+    redes: list[tuple[str, int]] = []
+    limite = time.time() + 90
+    while time.time() < limite:
+        linha = conexao.readline().decode("utf-8", errors="ignore").rstrip("\r\n")
+        if linha.startswith("EVENTO;DIAG;REDE;"):
+            ssid, sinal, _canal = linha[len("EVENTO;DIAG;REDE;"):].rsplit(";", 2)
+            redes.append((ssid, int(sinal)))
+        elif linha.startswith("EVENTO;DIAG;FIM"):
+            break
+    redes.sort(key=lambda r: -r[1])
+    return [r[0] for r in redes]
+
+
+def escolher_rede(redes: list[str]) -> str:
+    print("\nRedes Wi-Fi que a placa enxerga (só aparecem redes de 2,4 GHz):")
+    for i, ssid in enumerate(redes, 1):
+        print(f"  {i:2d}. {ssid}")
+    while True:
+        resposta = input("\nDigite o número da sua rede (ou o nome, se ela não estiver na lista): ").strip()
+        if resposta.isdigit() and 1 <= int(resposta) <= len(redes):
+            return redes[int(resposta) - 1]
+        if resposta and not resposta.isdigit():
+            return resposta
+        print("Número inválido.")
+
+
 def main() -> int:
     import serial
 
@@ -48,7 +78,13 @@ def main() -> int:
 
     print("Configuração do Comunicador Assistivo\n")
     nome = input("Nome de quem vai usar o comunicador (aparece na notificação): ").strip()
-    ssid = input("Nome da rede Wi-Fi (2,4 GHz): ").strip()
+
+    print("\nProcurando as redes Wi-Fi pela placa (leva até 1 minuto)...")
+    with serial.Serial(porta, 115200, timeout=1) as conexao:
+        time.sleep(0.5)
+        redes = procurar_redes(conexao)
+    ssid = escolher_rede(redes) if redes else input("Nome da rede Wi-Fi (2,4 GHz): ")
+    print(f"Rede escolhida: '{ssid}'")
     senha = getpass.getpass("Senha do Wi-Fi (não aparece ao digitar): ")
     sugestao = gerar_topico(nome)
     topico = input(f"Tópico de notificação [Enter para usar {sugestao}]: ").strip() or sugestao

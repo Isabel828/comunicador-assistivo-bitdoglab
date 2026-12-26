@@ -324,7 +324,9 @@ O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
 
 <img src="docs/icones_matriz.png" alt="Ícone de cada pedido na matriz 5x5" width="620">
 
-<img src="docs/notificacao_celular.gif" alt="Notificação de ajuda urgente chegando ao celular do cuidador" width="300">
+| Notificação chegando | Aplicativo recebendo novos pedidos |
+|:---:|:---:|
+| <img src="docs/notificacao_celular.gif" alt="Notificação de ajuda urgente chegando ao celular do cuidador" width="300"> | <img src="docs/app_atualizando.gif" alt="Aplicativo ntfy aberto e atualizando com novos pedidos" width="300"> |
 
 <img src="docs/pedidos_celular.png" alt="Os nove pedidos recebidos no aplicativo ntfy" width="720">
 

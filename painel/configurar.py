@@ -23,10 +23,12 @@ def gerar_topico(nome: str) -> str:
     return f"{base}-{secrets.token_hex(4)}"
 
 
-def enviar(conexao, linha: str, esperar: tuple[str, ...]) -> str:
+def enviar(conexao, linha: str, esperar: tuple[str, ...], tempo_limite: float = 60) -> str:
+    """Envia uma linha e espera a resposta. A placa pode levar alguns segundos para responder
+    se estiver no meio de uma tentativa de conexão ao Wi-Fi."""
     conexao.write((linha + "\n").encode("utf-8"))
     conexao.flush()
-    limite = time.time() + 5
+    limite = time.time() + tempo_limite
     while time.time() < limite:
         resposta = conexao.readline().decode("utf-8", errors="ignore").strip()
         if resposta.startswith("EVENTO;") and resposta.split(";")[1] in esperar:
@@ -48,6 +50,8 @@ def procurar_redes(conexao) -> list[str]:
         elif linha.startswith("EVENTO;DIAG;FIM"):
             break
     redes.sort(key=lambda r: -r[1])
+    time.sleep(3)  # A placa volta à tela de pedidos depois da busca
+    conexao.reset_input_buffer()
     return [r[0] for r in redes]
 
 
@@ -56,7 +60,7 @@ def escolher_rede(redes: list[str]) -> str:
     for i, ssid in enumerate(redes, 1):
         print(f"  {i:2d}. {ssid}")
     while True:
-        resposta = input("\nDigite o número da sua rede (ou o nome, se ela não estiver na lista): ").strip()
+        resposta = input("\nDigite o NÚMERO da sua rede: ").strip()
         if resposta.isdigit() and 1 <= int(resposta) <= len(redes):
             return redes[int(resposta) - 1]
         if resposta and not resposta.isdigit():
@@ -100,10 +104,15 @@ def main() -> int:
         time.sleep(0.5)
         conexao.reset_input_buffer()
         campos = [("CFG_NOME", nome), ("CFG_SSID", ssid), ("CFG_SENHA", senha), ("CFG_TOPICO", topico)]
+        print("\nEnviando a configuração para a placa...")
         for chave, valor in campos:
-            if enviar(conexao, f"{chave}={valor}", ("CFG_OK", "CFG_ERRO")) != "CFG_OK":
+            resposta = enviar(conexao, f"{chave}={valor}", ("CFG_OK", "CFG_ERRO"))
+            if resposta != "CFG_OK":
                 rotulo = {"CFG_NOME": "nome", "CFG_SSID": "rede", "CFG_SENHA": "senha", "CFG_TOPICO": "tópico"}[chave]
-                print(f"A placa recusou o campo '{rotulo}'. Confira o valor e tente de novo.")
+                if resposta == "SEM_RESPOSTA":
+                    print("A placa não respondeu. Desconecte e reconecte o cabo USB e rode o configurador de novo.")
+                else:
+                    print(f"A placa recusou o campo '{rotulo}'. Confira o valor e tente de novo.")
                 return 1
         resultado = enviar(conexao, "CFG_SALVAR", ("CONFIG_SALVA", "CONFIG_INCOMPLETA"))
 

@@ -8,16 +8,18 @@
 
 <table>
   <tr>
+    <th align="center">Navegação pelos pedidos</th>
+    <th align="center">Ajuda urgente</th>
     <th align="center">Menu no display</th>
-    <th align="center">Ícones na matriz de LEDs</th>
   </tr>
   <tr>
-    <td><img src="docs/tela_oled.png" alt="Lista de pedidos no display OLED" width="380"></td>
-    <td><img src="docs/icones_matriz.png" alt="Ícone de cada pedido na matriz 5x5" width="440"></td>
+    <td><img src="docs/navegacao.gif" alt="Joystick percorrendo a lista e mudando o ícone da matriz" width="260" height="260"></td>
+    <td><img src="docs/ajuda_urgente.gif" alt="Envio de ajuda urgente com alarme na placa" width="260" height="260"></td>
+    <td><img src="docs/tela_oled.png" alt="Lista de pedidos no display OLED" width="260"></td>
   </tr>
 </table>
 
-*Telas geradas a partir da fonte e dos ícones definidos no firmware.*
+*Funcionamento real na BitDogLab. [Vídeo completo](docs/video_demonstracao.mp4) · [ícones de todos os pedidos](docs/icones_matriz.png).*
 
 Dispositivo que permite a uma pessoa com dificuldade para falar escolher um pedido (água, banheiro, dor, frio, ajuda urgente) com o joystick da BitDogLab. A placa mostra o ícone do pedido na matriz de LEDs, emite um aviso sonoro e envia uma notificação pelo Wi-Fi para o celular do cuidador, com prioridade de acordo com a urgência. Os pedidos também são registrados no computador, e um painel mostra os padrões ao longo dos dias.
 
@@ -38,6 +40,7 @@ Dispositivo que permite a uma pessoa com dificuldade para falar escolher um pedi
 - [Notificações no celular](#notificações-no-celular)
 - [Protocolo de comunicação](#protocolo-de-comunicação)
 - [Painel de dados](#painel-de-dados)
+- [Validação na placa](#validação-na-placa)
 - [Configuração](#configuração)
 - [Decisões de projeto](#decisões-de-projeto)
 - [Testes automatizados](#testes-automatizados)
@@ -281,6 +284,20 @@ O campo `entrega` vale `OK` (aceito pelo servidor), `SEM_WIFI` ou `FALHA`. Para 
 | Entregues no celular | 94,7% |
 
 Indicadores como os pedidos noturnos ajudam a família e a equipe de saúde a planejar o cuidado, por exemplo, deixando água ao alcance ou ajustando o acompanhamento à noite.
+
+### Validação na placa
+
+O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
+
+| Verificação | Resultado |
+|---|---|
+| Navegação com o joystick | Lista percorrida nos dois sentidos, com o item destacado no display |
+| Ícones na matriz | Ícone e cor de cada pedido exibidos ao selecioná-lo |
+| Configuração pela USB | Rede e tópico gravados na memória flash pelo `configurar.py`, com reinício automático |
+| Envio sem conexão | LED azul durante a tentativa e mensagem "Sem internet: alerta só na placa" |
+| Ajuda urgente | Alarme intermitente de 5 segundos, com a matriz e o LED piscando em vermelho |
+
+<img src="docs/icones_matriz.png" alt="Ícone de cada pedido na matriz 5x5" width="620">
 
 ### Configuração
 

@@ -56,7 +56,7 @@ Pessoas que perderam a fala ou a força para falar, como após um AVC, em casos 
 | Problema | Solução |
 |---|---|
 | A pessoa não consegue dizer o que precisa | Lista de pedidos no display, escolhidos com o joystick, sem precisar falar ou escrever |
-| O cuidador está em outro cômodo ou fora de casa | Notificação no celular pelo Wi-Fi, com o nome da pessoa e o pedido |
+| O cuidador está em outro cômodo ou fora de casa | Notificação no celular pelo Wi-Fi, com o nome da pessoa e o pedido; o celular toca quando ela chega |
 | Uma campainha não diferencia sede de emergência | Cada pedido tem prioridade própria; a ajuda urgente chega como alerta máximo e aciona o alarme da placa |
 | Dificuldade motora para navegar em menus | Atalho de emergência: segurar o botão B por 1 segundo envia ajuda urgente direto |
 | Toques repetidos sem querer | O mesmo pedido não é enviado de novo por 4 segundos |
@@ -321,6 +321,7 @@ O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
 | Ajuda urgente | Alarme intermitente de 5 segundos, com a matriz e o LED piscando em vermelho |
 | Entrega no celular | Placa conectada a uma rede Wi-Fi doméstica de 2,4 GHz; a ajuda urgente chegou ao aplicativo ntfy no Android como alerta de prioridade máxima |
 | Os nove pedidos | Todos recebidos no celular com o nome configurado, o ícone e a prioridade de cada pedido |
+| Alerta no celular | O celular toca e vibra quando a notificação chega; com o alerta contínuo ativado no ntfy, a ajuda urgente continua tocando até a notificação ser aberta |
 
 <img src="docs/icones_matriz.png" alt="Ícone de cada pedido na matriz 5x5" width="620">
 

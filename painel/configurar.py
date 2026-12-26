@@ -69,6 +69,8 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Configura o Comunicador Assistivo")
     parser.add_argument("--porta", help="Porta serial da placa (ex.: COM3)")
+    parser.add_argument("--mostrar-senha", action="store_true",
+                        help="Mostra a senha enquanto é digitada (útil em terminais que não aceitam a digitação oculta)")
     args = parser.parse_args()
 
     porta = args.porta or encontrar_porta()
@@ -85,7 +87,12 @@ def main() -> int:
         redes = procurar_redes(conexao)
     ssid = escolher_rede(redes) if redes else input("Nome da rede Wi-Fi (2,4 GHz): ")
     print(f"Rede escolhida: '{ssid}'")
-    senha = getpass.getpass("Senha do Wi-Fi (não aparece ao digitar): ")
+    if args.mostrar_senha:
+        senha = input("Senha do Wi-Fi: ")
+    else:
+        senha = getpass.getpass("Senha do Wi-Fi (não aparece ao digitar): ")
+    if not senha:
+        print("Atenção: senha vazia. Use apenas se a rede for aberta, sem senha.")
     sugestao = gerar_topico(nome)
     topico = input(f"Tópico de notificação [Enter para usar {sugestao}]: ").strip() or sugestao
 
@@ -104,6 +111,8 @@ def main() -> int:
         print("Não foi possível salvar a configuração na placa.")
         return 1
 
+    if args.mostrar_senha:
+        print("\nLimpe a tela com o comando cls para a senha não ficar visível.")
     print("\nConfiguração salva. A placa vai reiniciar e conectar ao Wi-Fi.")
     print("\nNo celular do cuidador:")
     print("  1. Instale o aplicativo ntfy (Android ou iPhone).")

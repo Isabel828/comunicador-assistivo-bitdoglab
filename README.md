@@ -183,6 +183,8 @@ python painel/configurar.py
 
 O programa pede o nome de quem vai usar o comunicador, mostra as redes Wi-Fi que a placa enxerga para você escolher pelo número (evitando erros de digitação no nome), pede a senha (que não aparece ao digitar) e sugere um tópico de notificação. A placa grava os dados na própria memória e reinicia. No celular do cuidador, abra o ntfy, toque em **+** e assine o tópico exibido.
 
+Se o terminal não aceitar a digitação oculta da senha, use `python painel/configurar.py --mostrar-senha` e limpe a tela depois.
+
 Se a placa não conectar, rode o diagnóstico:
 
 ```bash

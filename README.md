@@ -320,10 +320,13 @@ O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
 | Envio sem conexão | LED azul durante a tentativa e mensagem "Sem internet: alerta só na placa" |
 | Ajuda urgente | Alarme intermitente de 5 segundos, com a matriz e o LED piscando em vermelho |
 | Entrega no celular | Placa conectada a uma rede Wi-Fi doméstica de 2,4 GHz; a ajuda urgente chegou ao aplicativo ntfy no Android como alerta de prioridade máxima |
+| Os nove pedidos | Todos recebidos no celular com o nome configurado, o ícone e a prioridade de cada pedido |
 
 <img src="docs/icones_matriz.png" alt="Ícone de cada pedido na matriz 5x5" width="620">
 
 <img src="docs/notificacao_celular.gif" alt="Notificação de ajuda urgente chegando ao celular do cuidador" width="300">
+
+<img src="docs/pedidos_celular.png" alt="Os nove pedidos recebidos no aplicativo ntfy" width="720">
 
 ### Configuração
 

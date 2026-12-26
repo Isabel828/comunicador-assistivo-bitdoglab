@@ -14,12 +14,15 @@ import getpass
 import secrets
 import sys
 import time
+import unicodedata
 
 from leitura import encontrar_porta
 
 
 def gerar_topico(nome: str) -> str:
-    base = "".join(c for c in nome.lower() if c.isalnum())[:12] or "comunicador"
+    # O firmware só aceita letras sem acento, números, "-" e "_".
+    sem_acento = unicodedata.normalize("NFKD", nome.lower()).encode("ascii", "ignore").decode("ascii")
+    base = "".join(c for c in sem_acento if c.isalnum())[:12] or "comunicador"
     return f"{base}-{secrets.token_hex(4)}"
 
 

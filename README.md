@@ -2,7 +2,7 @@
 
 **Comunicação alternativa de baixo custo com BitDogLab: pedidos enviados ao celular do cuidador**
 
-`C` · `Raspberry Pi Pico W (BitDogLab)` · `Pico SDK 2.1` · `Wi-Fi e lwIP` · `ntfy` · `Python 3.10+` · `Streamlit` · `49 testes automatizados aprovados`
+`C` · `Raspberry Pi Pico W (BitDogLab)` · `Pico SDK 2.1` · `Wi-Fi e lwIP` · `ntfy` · `Python 3.10+` · `Streamlit` · `50 testes automatizados aprovados`
 
 [Instalação](#instalação-e-execução) · [Funcionamento](#funcionamento) · [Notificações](#notificações-no-celular) · [Painel](#painel-de-dados) · [Testes](#testes-automatizados)
 
@@ -374,7 +374,7 @@ A rede, a senha, o tópico e o nome não ficam no código: são definidos com `c
 | Conjunto | Comando | Resultado |
 |---|---|---|
 | Lógica do comunicador (C, no computador) | `gcc -Ifirmware/src firmware/tests/teste_comunicador.c firmware/src/comunicador.c -o teste && ./teste` | 41 testes, 41 aprovados |
-| Painel (Python) | `python -m pytest painel/tests` | 8 testes, 8 aprovados |
+| Painel (Python) | `python -m pytest painel/tests` | 9 testes, 9 aprovados |
 | Compilação do firmware | `cmake --build firmware/build` | Compila sem avisos com `-Wall -Wextra` |
 
 Os testes em C verificam a lista de pedidos, a navegação circular, a zona morta e a repetição do joystick, o bloqueio de toque duplo, o escape de texto em JSON, a montagem da requisição (incluindo o `Content-Length` e acentos em UTF-8), a leitura da resposta HTTP e a validação da configuração (senhas com `=` e `;`, tópicos curtos ou com espaço e campos longos demais). Os testes em Python verificam a interpretação das mensagens, a correspondência entre os pedidos do painel e do firmware, os indicadores, o simulador e o gerador de tópicos. O GitHub Actions executa os testes e compila o firmware a cada envio.

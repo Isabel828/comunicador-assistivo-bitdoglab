@@ -79,3 +79,9 @@ def test_topico_gerado_e_valido_para_o_firmware():
     assert t.startswith("donamariajos") and 6 <= len(t) <= 64
     assert all(c.isalnum() or c in "-_" for c in t)
     assert gerar_topico("Dona Maria José") != t  # parte aleatória
+
+
+def test_topico_sem_acento():
+    t = gerar_topico("João Conceição")
+    assert t.startswith("joaoconceica")
+    assert t.isascii()

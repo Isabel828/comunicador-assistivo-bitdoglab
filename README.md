@@ -333,7 +333,9 @@ O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
 
 **Vídeo do fluxo completo:** a placa envia a ajuda urgente, aciona o alarme local e exibe "Cuidador avisado no celular"; em seguida, a notificação aparece na tela de bloqueio do celular. Gravado com a webcam do computador (10 s).
 
-[<img src="docs/video_placa_celular.jpg" alt="Vídeo: placa enviando ajuda urgente e notificação recebida no celular" width="620">](docs/video_placa_celular.mp4)
+<img src="docs/video_placa_celular.gif" alt="Placa enviando ajuda urgente e notificação recebida no celular" width="620">
+
+[Baixar o vídeo em MP4](https://github.com/Isabel828/comunicador-assistivo-bitdoglab/raw/main/docs/video_placa_celular.mp4)
 
 ### Configuração
 

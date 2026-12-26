@@ -30,10 +30,100 @@ bool wifi_iniciar(void) {
     return true;
 }
 
-bool wifi_conectar(const configuracao_t *cfg, uint32_t tempo_limite_ms) {
-    if (!wifi_ativo || cfg->ssid[0] == '\0') return false;
-    uint32_t autenticacao = cfg->senha[0] ? CYW43_AUTH_WPA2_AES_PSK : CYW43_AUTH_OPEN;
-    return cyw43_arch_wifi_connect_timeout_ms(cfg->ssid, cfg->senha, autenticacao, tempo_limite_ms) == 0;
+static const uint32_t TIPOS_SEGURANCA[] = {
+    CYW43_AUTH_WPA2_AES_PSK,
+    CYW43_AUTH_WPA2_MIXED_PSK,
+    CYW43_AUTH_WPA3_WPA2_AES_PSK,
+    CYW43_AUTH_WPA_TKIP_PSK,
+};
+static int tipo_que_funcionou = -1;
+
+resultado_wifi_t wifi_conectar(const configuracao_t *cfg, uint32_t tempo_por_tentativa_ms) {
+    if (!wifi_ativo || cfg->ssid[0] == '\0') return WIFI_SEM_CONFIGURACAO;
+
+    if (cfg->senha[0] == '\0') {  // Rede aberta
+        int r = cyw43_arch_wifi_connect_timeout_ms(cfg->ssid, NULL, CYW43_AUTH_OPEN, tempo_por_tentativa_ms);
+        return r == 0 ? WIFI_OK : WIFI_FALHA;
+    }
+
+    const int total = (int)(sizeof(TIPOS_SEGURANCA) / sizeof(TIPOS_SEGURANCA[0]));
+    bool senha_recusada = false;
+    for (int i = 0; i < total; i++) {
+        // Começa pelo tipo que já funcionou antes, se houver.
+        int indice = tipo_que_funcionou >= 0 ? (tipo_que_funcionou + i) % total : i;
+        int r = cyw43_arch_wifi_connect_timeout_ms(cfg->ssid, cfg->senha, TIPOS_SEGURANCA[indice],
+                                                   tempo_por_tentativa_ms);
+        if (r == 0) {
+            tipo_que_funcionou = indice;
+            return WIFI_OK;
+        }
+        if (r == PICO_ERROR_BADAUTH) senha_recusada = true;
+        cyw43_arch_disable_sta_mode();  // Recomeça limpo antes da próxima tentativa
+        cyw43_arch_enable_sta_mode();
+    }
+    if (senha_recusada) return WIFI_SENHA_INCORRETA;
+
+    // Nenhuma tentativa chegou a testar a senha: verifica se a rede está ao alcance.
+    typedef struct { const char *procurada; bool achou; } busca_t;
+    busca_t busca = {cfg->ssid, false};
+    wifi_procurar_redes(NULL, &busca, 8000);
+    return busca.achou ? WIFI_FALHA : WIFI_REDE_NAO_ENCONTRADA;
+}
+
+const char *nome_resultado_wifi(resultado_wifi_t r) {
+    switch (r) {
+        case WIFI_OK: return "CONECTADO";
+        case WIFI_SEM_CONFIGURACAO: return "SEM_CONFIGURACAO";
+        case WIFI_SENHA_INCORRETA: return "SENHA_INCORRETA";
+        case WIFI_REDE_NAO_ENCONTRADA: return "REDE_NAO_ENCONTRADA";
+        default: return "FALHA";
+    }
+}
+
+// ---------- Busca de redes ----------
+
+typedef struct {
+    rede_encontrada_t ao_encontrar;
+    void *contexto;
+    int total;
+    char vistas[24][33];  // Evita repetir a mesma rede (vários roteadores ou canais)
+} varredura_t;
+
+static varredura_t varredura;
+
+static int ao_receber_rede(void *env, const cyw43_ev_scan_result_t *resultado) {
+    (void)env;
+    if (!resultado || resultado->ssid_len == 0) return 0;
+    char ssid[33];
+    int n = resultado->ssid_len < 32 ? resultado->ssid_len : 32;
+    memcpy(ssid, resultado->ssid, (size_t)n);
+    ssid[n] = '\0';
+    for (int i = 0; i < varredura.total && i < 24; i++)
+        if (strcmp(varredura.vistas[i], ssid) == 0) return 0;
+    if (varredura.total < 24) strcpy(varredura.vistas[varredura.total], ssid);
+    varredura.total++;
+
+    if (varredura.ao_encontrar) {
+        varredura.ao_encontrar(ssid, resultado->rssi, resultado->channel, varredura.contexto);
+    } else if (varredura.contexto) {
+        // Uso interno: só verifica se a rede procurada apareceu.
+        struct { const char *procurada; bool achou; } *busca = varredura.contexto;
+        if (strcmp(busca->procurada, ssid) == 0) busca->achou = true;
+    }
+    return 0;
+}
+
+int wifi_procurar_redes(rede_encontrada_t ao_encontrar, void *contexto, uint32_t tempo_limite_ms) {
+    if (!wifi_ativo) return 0;
+    memset(&varredura, 0, sizeof(varredura));
+    varredura.ao_encontrar = ao_encontrar;
+    varredura.contexto = contexto;
+
+    cyw43_wifi_scan_options_t opcoes = {0};
+    if (cyw43_wifi_scan(&cyw43_state, &opcoes, NULL, ao_receber_rede) != 0) return 0;
+    absolute_time_t fim = make_timeout_time_ms(tempo_limite_ms);
+    while (cyw43_wifi_scan_active(&cyw43_state) && !time_reached(fim)) sleep_ms(50);
+    return varredura.total;
 }
 
 bool wifi_conectado(void) {

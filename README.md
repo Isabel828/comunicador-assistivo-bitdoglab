@@ -130,6 +130,7 @@ comunicador-assistivo-bitdoglab/
 │   └── CMakeLists.txt
 ├── painel/
 │   ├── configurar.py          # Envia rede, senha e tópico para a placa
+│   ├── diagnostico.py         # Lista redes, testa a conexão e envia notificação de teste
 │   ├── coletar.py             # Registra os pedidos em CSV
 │   ├── leitura.py             # Interpretação das mensagens e simulador
 │   ├── analise.py             # Indicadores
@@ -181,6 +182,14 @@ python painel/configurar.py
 ```
 
 O programa pede o nome de quem vai usar o comunicador, a rede Wi-Fi, a senha (que não aparece ao digitar) e sugere um tópico de notificação. A placa grava os dados na própria memória e reinicia. No celular do cuidador, abra o ntfy, toque em **+** e assine o tópico exibido.
+
+Se a placa não conectar, rode o diagnóstico:
+
+```bash
+python painel/diagnostico.py
+```
+
+Ele lista as redes que a placa enxerga, informa se o problema é senha incorreta, rede não encontrada (por exemplo, uma rede de 5 GHz) ou falha de conexão e, se conectar, envia uma notificação de teste ao celular.
 
 **4. Registrar os pedidos e abrir o painel**
 
@@ -253,8 +262,9 @@ Pela USB serial, a placa envia uma linha por mensagem:
 | Tipo | Formato | Exemplo |
 |---|---|---|
 | Pedido | `PEDIDO;numero;tempo_ms;codigo;prioridade;entrega` | `PEDIDO;12;3605200;DOR;4;OK` |
-| Wi-Fi | `EVENTO;WIFI;situacao` | `EVENTO;WIFI;CONECTADO` |
+| Wi-Fi | `EVENTO;WIFI;situacao` (`CONECTADO`, `SENHA_INCORRETA`, `REDE_NAO_ENCONTRADA`, `FALHA`) | `EVENTO;WIFI;CONECTADO` |
 | Configuração | `EVENTO;CFG_OK`, `EVENTO;CFG_ERRO`, `EVENTO;CONFIG_SALVA` | `EVENTO;CONFIG_SALVA` |
+| Diagnóstico | `EVENTO;DIAG;REDE;ssid;sinal;canal`, `EVENTO;DIAG;CONEXAO;resultado` | `EVENTO;DIAG;CONEXAO;SENHA_INCORRETA` |
 
 O campo `entrega` vale `OK` (aceito pelo servidor), `SEM_WIFI` ou `FALHA`. Para configurar, o computador envia `CFG_NOME=`, `CFG_SSID=`, `CFG_SENHA=`, `CFG_TOPICO=` e `CFG_SALVAR`, uma linha cada. O coletor acrescenta a data e a hora do computador, já que a placa não tem relógio.
 
@@ -311,6 +321,7 @@ Parâmetros em `firmware/src/config.h`:
 | `INTERVALO_MINIMO_MS` | 4000 | Tempo em que o mesmo pedido não é reenviado |
 | `DURACAO_ALARME_URGENTE_MS` | 5000 | Duração do alarme local da ajuda urgente |
 | `SERVIDOR_NTFY` | ntfy.sh | Servidor de notificações (pode ser um servidor próprio) |
+| `TEMPO_LIMITE_WIFI_MS` | 10000 | Tempo de cada tentativa de conexão; a placa testa WPA2, WPA2/WPA, WPA3/WPA2 e WPA |
 
 A rede, a senha, o tópico e o nome não ficam no código: são definidos com `configurar.py` e gravados na memória flash da placa. Para apagar, envie `CFG_APAGAR` pela USB.
 

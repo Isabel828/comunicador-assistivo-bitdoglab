@@ -28,7 +28,7 @@
 // ===== Notificação =====
 #define SERVIDOR_NTFY        "ntfy.sh"
 #define TEMPO_LIMITE_ENVIO_MS 10000
-#define TEMPO_LIMITE_WIFI_MS  15000
+#define TEMPO_LIMITE_WIFI_MS  10000  // Por tipo de segurança testado
 
 #define BRILHO_MATRIZ        32
 

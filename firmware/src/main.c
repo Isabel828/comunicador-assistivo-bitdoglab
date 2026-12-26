@@ -148,12 +148,67 @@ static void enviar_pedido(int indice, controle_envio_t *controle) {
     led_rgb(0, 0, 0);
 }
 
+// ---------- Wi-Fi: mensagens e diagnóstico ----------
+
+static void mostrar_resultado_wifi(resultado_wifi_t r) {
+    switch (r) {
+        case WIFI_OK:
+            tela_mensagem("WI-FI", "Conectado.", "Pronto para uso.");
+            break;
+        case WIFI_SENHA_INCORRETA:
+            tela_mensagem("WI-FI", "Senha incorreta.", "Rode configurar.py");
+            break;
+        case WIFI_REDE_NAO_ENCONTRADA:
+            tela_mensagem("WI-FI", "Rede nao encontrada", "(use rede 2,4 GHz)");
+            break;
+        default:
+            tela_mensagem("WI-FI", "Falha ao conectar.", "Alerta so na placa.");
+            break;
+    }
+}
+
+static void ao_encontrar_rede(const char *ssid, int sinal_dbm, int canal, void *contexto) {
+    (void)contexto;
+    printf("EVENTO;DIAG;REDE;%s;%d;%d\n", ssid, sinal_dbm, canal);
+}
+
+static const pedido_t PEDIDO_TESTE = {
+    "TESTE", "TESTE", "Teste do comunicador: a conexão está funcionando.", "white_check_mark", 3,
+    {0x00, 0x01, 0x02, 0x14, 0x08}, 0, 255, 0};
+
+static void executar_diagnostico(void) {
+    tela_mensagem("DIAGNOSTICO", "Procurando redes", "Wi-Fi...");
+    printf("EVENTO;DIAG;INICIO\n");
+    printf("EVENTO;DIAG;CONFIGURADA;%s;%d\n", configurado ? cfg.ssid : "", cfg.senha[0] ? 1 : 0);
+
+    int total = wifi_procurar_redes(ao_encontrar_rede, NULL, 10000);
+    printf("EVENTO;DIAG;TOTAL_REDES;%d\n", total);
+
+    if (configurado) {
+        tela_mensagem("DIAGNOSTICO", "Testando conexao", cfg.ssid);
+        resultado_wifi_t r = wifi_conectado() ? WIFI_OK : wifi_conectar(&cfg, 8000);
+        printf("EVENTO;DIAG;CONEXAO;%s\n", nome_resultado_wifi(r));
+        mostrar_resultado_wifi(r);
+        if (r == WIFI_OK) {
+            resultado_envio_t envio = notificacao_enviar(&cfg, &PEDIDO_TESTE, TEMPO_LIMITE_ENVIO_MS);
+            printf("EVENTO;DIAG;NOTIFICACAO;%s\n", nome_resultado(envio));
+        }
+    }
+    printf("EVENTO;DIAG;FIM\n");
+    sleep_ms(2500);
+    tela_lista();
+}
+
 // ---------- Configuração pela USB ----------
 
 static void processar_linha(const char *linha) {
     static configuracao_t nova;
     static bool editando = false;
     if (strncmp(linha, "CFG_", 4) != 0) return;
+    if (strncmp(linha, "CFG_DIAGNOSTICO", 15) == 0) {
+        executar_diagnostico();
+        return;
+    }
     if (!editando) {
         nova = cfg;  // Parte da configuração atual
         editando = true;
@@ -245,10 +300,9 @@ int main(void) {
         tela_mensagem("COMUNICADOR", "Conectando ao", "Wi-Fi...");
         matriz_preencher(0, 0, 120);
         matriz_enviar();
-        bool conectou = wifi_conectar(&cfg, TEMPO_LIMITE_WIFI_MS);
-        printf("EVENTO;WIFI;%s\n", conectou ? "CONECTADO" : "FALHOU");
-        tela_mensagem("COMUNICADOR", conectou ? "Wi-Fi conectado." : "Sem Wi-Fi: so",
-                      conectou ? "Pronto para uso." : "alerta na placa.");
+        resultado_wifi_t r = wifi_conectar(&cfg, TEMPO_LIMITE_WIFI_MS);
+        printf("EVENTO;WIFI;%s\n", nome_resultado_wifi(r));
+        mostrar_resultado_wifi(r);
     } else {
         printf("EVENTO;SEM_CONFIGURACAO\n");
         tela_mensagem("COMUNICADOR", "Wi-Fi nao configurado.", "Use configurar.py");
@@ -304,8 +358,8 @@ int main(void) {
         if (configurado && wifi_ok && agora >= proxima_reconexao) {
             proxima_reconexao = agora + 60000;
             if (!wifi_conectado()) {
-                bool conectou = wifi_conectar(&cfg, 5000);
-                printf("EVENTO;WIFI;%s\n", conectou ? "RECONECTADO" : "FALHOU");
+                resultado_wifi_t r = wifi_conectar(&cfg, 5000);
+                printf("EVENTO;WIFI;%s\n", r == WIFI_OK ? "RECONECTADO" : nome_resultado_wifi(r));
                 tela_lista();
             }
         }

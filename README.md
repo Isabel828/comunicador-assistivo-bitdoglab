@@ -237,7 +237,7 @@ O registro é opcional: as notificações chegam ao celular mesmo com a placa li
 | Estou bem | Estou bem, obrigado | 2 (baixa) |
 | Ajuda urgente | AJUDA URGENTE! Venha agora. | 5 (urgente) |
 
-Na escala do ntfy, a prioridade 5 faz o celular tocar e vibrar de forma insistente, e a prioridade 2 chega sem som. A lista fica em `firmware/src/comunicador.c` e pode ser adaptada a cada pessoa.
+Na escala do ntfy, a prioridade 5 é a máxima e a prioridade 2 chega sem som. Para que a ajuda urgente toque sem parar até ser vista, ative no aplicativo a opção descrita em [Notificações no celular](#notificações-no-celular). A lista fica em `firmware/src/comunicador.c` e pode ser adaptada a cada pessoa.
 
 ### Notificações no celular
 
@@ -256,6 +256,17 @@ Connection: close
 ```
 
 O título é o nome configurado, a mensagem é o pedido, e a etiqueta (`tags`) vira um ícone na notificação. Vários celulares podem assinar o mesmo tópico, por exemplo os de dois familiares.
+
+**Ajustes no celular do cuidador (Android)**
+
+| Ajuste | Onde fica | Efeito |
+|---|---|---|
+| Alerta contínuo | ntfy → ⋮ → Configurações → "Mantenha o alerta para a prioridade mais alta" | A ajuda urgente toca até a notificação ser aberta ou dispensada |
+| Exceção no "Não perturbe" | Configurações do Android → Não perturbe → Apps → ntfy | O alerta toca mesmo à noite com o modo silencioso ativo |
+| Som da prioridade máxima | Configurações do Android → Apps → ntfy → Notificações → Prioridade máxima | Permite escolher um som longo, de alarme |
+| Bateria sem restrição | Configurações do Android → Apps → ntfy → Bateria | Evita atraso na entrega com o celular parado |
+
+O aplicativo não emite som enquanto a tela do próprio tópico está aberta, e alguns celulares silenciam notificações durante a gravação de tela.
 
 ### Protocolo de comunicação
 
@@ -308,8 +319,11 @@ O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
 | Configuração pela USB | Rede e tópico gravados na memória flash pelo `configurar.py`, com reinício automático |
 | Envio sem conexão | LED azul durante a tentativa e mensagem "Sem internet: alerta só na placa" |
 | Ajuda urgente | Alarme intermitente de 5 segundos, com a matriz e o LED piscando em vermelho |
+| Entrega no celular | Placa conectada a uma rede Wi-Fi doméstica de 2,4 GHz; a ajuda urgente chegou ao aplicativo ntfy no Android como alerta de prioridade máxima |
 
 <img src="docs/icones_matriz.png" alt="Ícone de cada pedido na matriz 5x5" width="620">
+
+<img src="docs/notificacao_celular.gif" alt="Notificação de ajuda urgente chegando ao celular do cuidador" width="300">
 
 ### Configuração
 

@@ -1,0 +1,9 @@
+firmware/build/
+__pycache__/
+.pytest_cache/
+venv/
+.venv/
+*.uf2
+!firmware/bin/*.uf2
+# Registro real de pedidos: dados de saúde, não versionar
+dados/pedidos.csv

@@ -1,0 +1,82 @@
+"""Configura a rede Wi-Fi e o tópico de notificações do comunicador pela USB.
+
+A senha é digitada sem aparecer na tela e enviada direto para a placa,
+que a guarda na própria memória. Ela não é salva no computador.
+
+Uso:
+    python painel/configurar.py
+    python painel/configurar.py --porta COM3
+"""
+from __future__ import annotations
+
+import argparse
+import getpass
+import secrets
+import sys
+import time
+
+from leitura import encontrar_porta
+
+
+def gerar_topico(nome: str) -> str:
+    base = "".join(c for c in nome.lower() if c.isalnum())[:12] or "comunicador"
+    return f"{base}-{secrets.token_hex(4)}"
+
+
+def enviar(conexao, linha: str, esperar: tuple[str, ...]) -> str:
+    conexao.write((linha + "\n").encode("utf-8"))
+    conexao.flush()
+    limite = time.time() + 5
+    while time.time() < limite:
+        resposta = conexao.readline().decode("utf-8", errors="ignore").strip()
+        if resposta.startswith("EVENTO;") and resposta.split(";")[1] in esperar:
+            return resposta.split(";")[1]
+    return "SEM_RESPOSTA"
+
+
+def main() -> int:
+    import serial
+
+    parser = argparse.ArgumentParser(description="Configura o Comunicador Assistivo")
+    parser.add_argument("--porta", help="Porta serial da placa (ex.: COM3)")
+    args = parser.parse_args()
+
+    porta = args.porta or encontrar_porta()
+    if not porta:
+        print("Placa não encontrada. Conecte a BitDogLab pela USB ou informe --porta.")
+        return 1
+
+    print("Configuração do Comunicador Assistivo\n")
+    nome = input("Nome de quem vai usar o comunicador (aparece na notificação): ").strip()
+    ssid = input("Nome da rede Wi-Fi (2,4 GHz): ").strip()
+    senha = getpass.getpass("Senha do Wi-Fi (não aparece ao digitar): ")
+    sugestao = gerar_topico(nome)
+    topico = input(f"Tópico de notificação [Enter para usar {sugestao}]: ").strip() or sugestao
+
+    with serial.Serial(porta, 115200, timeout=1) as conexao:
+        time.sleep(0.5)
+        conexao.reset_input_buffer()
+        campos = [("CFG_NOME", nome), ("CFG_SSID", ssid), ("CFG_SENHA", senha), ("CFG_TOPICO", topico)]
+        for chave, valor in campos:
+            if enviar(conexao, f"{chave}={valor}", ("CFG_OK", "CFG_ERRO")) != "CFG_OK":
+                rotulo = {"CFG_NOME": "nome", "CFG_SSID": "rede", "CFG_SENHA": "senha", "CFG_TOPICO": "tópico"}[chave]
+                print(f"A placa recusou o campo '{rotulo}'. Confira o valor e tente de novo.")
+                return 1
+        resultado = enviar(conexao, "CFG_SALVAR", ("CONFIG_SALVA", "CONFIG_INCOMPLETA"))
+
+    if resultado != "CONFIG_SALVA":
+        print("Não foi possível salvar a configuração na placa.")
+        return 1
+
+    print("\nConfiguração salva. A placa vai reiniciar e conectar ao Wi-Fi.")
+    print("\nNo celular do cuidador:")
+    print("  1. Instale o aplicativo ntfy (Android ou iPhone).")
+    print("  2. Toque em '+' e assine o tópico:")
+    print(f"       {topico}")
+    print("  3. Pronto: cada pedido feito na placa chega como notificação.")
+    print("\nGuarde o tópico: quem souber esse nome consegue ler as notificações.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

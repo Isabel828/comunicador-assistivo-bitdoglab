@@ -333,7 +333,12 @@ O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
 
 **Vídeo do fluxo completo:** navegação pelos pedidos, envio da ajuda urgente (LED azul ao enviar e verde ao entregar), alarme local da placa e notificação na tela de bloqueio do celular (19 s).
 
-<img src="docs/video_placa_celular.gif" alt="Navegação, envio da ajuda urgente, alarme da placa e notificação no celular" width="300">
+<table>
+  <tr>
+    <td><img src="docs/video_placa_celular.gif" alt="Navegação, envio da ajuda urgente, alarme da placa e notificação no celular" width="360" height="360"></td>
+    <td><img src="docs/fluxo_pedido.png" alt="Fluxo de um pedido: escolha, envio pelo Wi-Fi, celular toca e confirmação na placa" width="360" height="360"></td>
+  </tr>
+</table>
 
 [Baixar o vídeo em MP4, com o som do alarme](https://github.com/Isabel828/comunicador-assistivo-bitdoglab/raw/main/docs/video_placa_celular.mp4)
 

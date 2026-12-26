@@ -15,7 +15,7 @@
   <tr>
     <td><img src="docs/navegacao.gif" alt="Joystick percorrendo a lista e mudando o ícone da matriz" width="260" height="260"></td>
     <td><img src="docs/ajuda_urgente.gif" alt="Envio de ajuda urgente com alarme na placa" width="260" height="260"></td>
-    <td><img src="docs/tela_oled.png" alt="Lista de pedidos no display OLED" width="260"></td>
+    <td><img src="docs/foto_menu.jpg" alt="Lista de pedidos no display OLED da placa" width="260" height="260"></td>
   </tr>
 </table>
 

@@ -331,7 +331,7 @@ O firmware foi gravado e testado em uma BitDogLab (Raspberry Pi Pico W):
 
 <img src="docs/pedidos_celular.png" alt="Os nove pedidos recebidos no aplicativo ntfy" width="720">
 
-**Vídeo do fluxo completo:** navegação pelos pedidos, envio da ajuda urgente (LED azul ao enviar e verde ao entregar), alarme local da placa e notificação na tela de bloqueio do celular (19 s).
+**Vídeo do fluxo completo:** navegação pelos pedidos, envio da ajuda urgente (LED azul ao enviar e verde ao entregar), alarme local da placa, notificação na tela de bloqueio e abertura do aplicativo no celular (24 s).
 
 <table>
   <tr>

@@ -412,3 +412,7 @@ Os testes em C verificam a lista de pedidos, a navegação circular, a zona mort
 
 Isabel Conceição Sousa · Engenharia da Computação (UFMA) · Especialização em Ciência de Dados e IA
 [LinkedIn](https://www.linkedin.com/in/isabel-sousa-49b588197) · [GitHub](https://github.com/Isabel828)
+
+### Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
